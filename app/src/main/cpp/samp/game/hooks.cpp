@@ -1581,11 +1581,13 @@ extern CJavaWrapper* pJavaWrapper;
 void (*MainMenuScreen__OnExit)();
 void MainMenuScreen__OnExit_hook()
 {
-    pGame->bIsGameExiting = true;
-
-    pNetGame->GetRakClient()->Disconnect(0);
-
-    pJavaWrapper->exitGame();
+    // OnExit também é chamado no fluxo normal que sai do menu inicial para
+    // entrar no mundo SA-MP. Encerrar a Activity aqui reinicia o launcher
+    // imediatamente depois de JOGAR e impede o primeiro frame 3D.
+    FLog("MainMenuScreen::OnExit: continuar arranque do jogo");
+    if (MainMenuScreen__OnExit != nullptr) {
+        MainMenuScreen__OnExit();
+    }
 }
 
 void (*rqVertexBufferSelect)(unsigned int **result);
