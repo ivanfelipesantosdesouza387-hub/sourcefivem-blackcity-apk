@@ -1581,13 +1581,13 @@ extern CJavaWrapper* pJavaWrapper;
 void (*MainMenuScreen__OnExit)();
 void MainMenuScreen__OnExit_hook()
 {
-    // OnExit também é chamado no fluxo normal que sai do menu inicial para
-    // entrar no mundo SA-MP. Encerrar a Activity aqui reinicia o launcher
-    // imediatamente depois de JOGAR e impede o primeiro frame 3D.
-    FLog("MainMenuScreen::OnExit: continuar arranque do jogo");
-    if (MainMenuScreen__OnExit != nullptr) {
-        MainMenuScreen__OnExit();
-    }
+    // Esta função é chamada no fluxo normal que sai do menu inicial para
+    // entrar no mundo SA-MP. A implementação original desta build também
+    // executa a rotina de saída do menu e pode iniciar o cleanup do GTA antes
+    // de o primeiro frame 3D existir, devolvendo o utilizador ao launcher.
+    // O encerramento real continua a ser tratado pelo fluxo de saída explícito;
+    // aqui é necessário apenas consumir o callback durante o arranque SA-MP.
+    FLog("MainMenuScreen::OnExit: callback consumido durante arranque SA-MP");
 }
 
 void (*rqVertexBufferSelect)(unsigned int **result);

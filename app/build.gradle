@@ -24,8 +24,8 @@ android {
         minSdk 26
         targetSdk 34
         // Deve ser igual ao campo version do launcher_update.json.
-        versionCode 118
-        versionName "build_1.1.3"
+        versionCode 119
+        versionName "build_1.1.4"
 
         multiDexEnabled true
 
