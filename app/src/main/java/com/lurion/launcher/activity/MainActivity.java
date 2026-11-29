@@ -923,23 +923,38 @@ public class MainActivity extends AppCompatActivity {
     private void ensureNativeDataCompatibility() {
         File sampDir = new File(Api.GAME_CACHE_PATH, "SAMP");
         File expected = new File(sampDir, "weapon.dat");
-        if (expected.isFile() && expected.length() > 0) return;
+        copyDataIfMissing(new File(sampDir, "WEAPON.dat"), expected,
+                "SAMP/weapon.dat");
 
-        File packaged = new File(sampDir, "WEAPON.dat");
-        if (!packaged.isFile() || packaged.length() <= 0) {
-            Log.w("MainActivity", "SAMP/weapon.dat ausente e não foi encontrada cópia WEAPON.dat");
+        // O UI nativo usa SAMP/fonts/arial_bold.ttf, enquanto a data v5
+        // distribui a mesma fonte em fonts/arial_bold.ttf.
+        File nativeFont = new File(sampDir, "fonts/arial_bold.ttf");
+        File packagedFont = new File(Api.GAME_CACHE_PATH, "fonts/arial_bold.ttf");
+        copyDataIfMissing(packagedFont, nativeFont, "SAMP/fonts/arial_bold.ttf");
+    }
+
+    private void copyDataIfMissing(File source, File target, String description) {
+        if (target.isFile() && target.length() > 0) return;
+        if (!source.isFile() || source.length() <= 0) {
+            Log.w("MainActivity", description + " ausente; origem não encontrada: " + source);
             return;
         }
 
-        try (InputStream input = new FileInputStream(packaged);
-             FileOutputStream output = new FileOutputStream(expected)) {
+        File parent = target.getParentFile();
+        if (parent != null && !parent.exists() && !parent.mkdirs()) {
+            Log.e("MainActivity", "Não foi possível criar a pasta de compatibilidade: " + parent);
+            return;
+        }
+        try (InputStream input = new FileInputStream(source);
+             FileOutputStream output = new FileOutputStream(target)) {
             byte[] buffer = new byte[64 * 1024];
             int count;
             while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
             output.flush();
-            Log.i("MainActivity", "Criada compatibilidade SAMP/weapon.dat (" + expected.length() + " bytes)");
+            Log.i("MainActivity", "Criada compatibilidade " + description +
+                    " (" + target.length() + " bytes)");
         } catch (IOException e) {
-            Log.e("MainActivity", "Falha ao criar SAMP/weapon.dat", e);
+            Log.e("MainActivity", "Falha ao criar " + description, e);
         }
     }
 

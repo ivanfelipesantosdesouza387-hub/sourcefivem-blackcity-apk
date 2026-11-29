@@ -348,15 +348,28 @@ public class InstallActivity extends AppCompatActivity {
     private void ensureNativeDataCompatibility(File outputDir) throws IOException {
         File sampDir = new File(outputDir, "SAMP");
         File expected = new File(sampDir, "weapon.dat");
-        if (expected.isFile() && expected.length() > 0) return;
-
         File packaged = new File(sampDir, "WEAPON.dat");
         if (!packaged.isFile() || packaged.length() <= 0) {
             throw new IOException("SAMP/weapon.dat não encontrado na data");
         }
+        copyCompatibilityFile(packaged, expected);
 
-        try (InputStream input = new BufferedInputStream(new FileInputStream(packaged));
-             OutputStream output = new BufferedOutputStream(new FileOutputStream(expected))) {
+        File nativeFont = new File(sampDir, "fonts/arial_bold.ttf");
+        File packagedFont = new File(outputDir, "fonts/arial_bold.ttf");
+        if (!packagedFont.isFile() || packagedFont.length() <= 0) {
+            throw new IOException("fonts/arial_bold.ttf não encontrado na data");
+        }
+        copyCompatibilityFile(packagedFont, nativeFont);
+    }
+
+    private void copyCompatibilityFile(File source, File target) throws IOException {
+        if (target.isFile() && target.length() > 0) return;
+        File parent = target.getParentFile();
+        if (parent != null && !parent.exists() && !parent.mkdirs()) {
+            throw new IOException("Não foi possível criar: " + parent.getAbsolutePath());
+        }
+        try (InputStream input = new BufferedInputStream(new FileInputStream(source));
+             OutputStream output = new BufferedOutputStream(new FileOutputStream(target))) {
             byte[] buffer = new byte[64 * 1024];
             int count;
             while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);

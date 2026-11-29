@@ -238,9 +238,17 @@ void DoInitStuff()
         pAudioStream = new CAudioStream();
         pAudioStream->Initialize();
 
-        pUI->splashscreen()->setVisible(false);
-        pUI->chat()->setVisible(true);
-        pUI->buttonpanel()->setVisible(true);
+        // InitGui normalmente já criou o UI neste ponto, mas a criação pode
+        // falhar se um recurso da data estiver em falta. Nunca desreferenciar
+        // pUI nulo durante o primeiro frame: deixar o jogo continuar permite
+        // ao Java mostrar o erro/log em vez de provocar SIGSEGV imediato.
+        if (pUI != nullptr) {
+            pUI->splashscreen()->setVisible(false);
+            pUI->chat()->setVisible(true);
+            pUI->buttonpanel()->setVisible(true);
+        } else {
+            FLog("DoInitStuff: UI nativo ainda não foi inicializado");
+        }
 
         pGame->Initialize();
         pGame->SetMaxStats();
