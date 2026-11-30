@@ -49,6 +49,7 @@ public class WarMedia extends WarGamepad
         NvUtil.getInstance().setActivity(this);
                         NvUtil.getInstance().setAppLocalValue("STORAGE_ROOT", this.baseDirectory);
                 NvUtil.getInstance().setAppLocalValue("STORAGE_ROOT_BASE", this.baseDirectoryRoot);
+        prepareNexionGameTextAsset();
         prepareNexionRadarAsset();
         prepareNexionControlsAsset();
         prepareNexionDeathAsset();
@@ -63,6 +64,34 @@ public class WarMedia extends WarGamepad
     public void onDestroy()
     {
         super.onDestroy();
+    }
+
+    /**
+     * O motor nativo abre o texto principal directamente em
+     * STORAGE_ROOT/TEXT/AMERICAN.GXT. A data v5 contém gta3.img, mas não
+     * distribui esse ficheiro de texto; a source já inclui uma cópia no APK.
+     * Instala-a antes de o NVEventAppMain começar a carregar o GTA.
+     */
+    private void prepareNexionGameTextAsset() {
+        if (this.baseDirectory == null || this.baseDirectory.isEmpty()) return;
+
+        File textDirectory = new File(this.baseDirectory, "TEXT");
+        if (!textDirectory.exists() && !textDirectory.mkdirs()) return;
+
+        File target = new File(textDirectory, "AMERICAN.GXT");
+        if (target.isFile() && target.length() > 0) return;
+
+        try (InputStream input = getAssets().open("Text/american.gxt");
+             FileOutputStream output = new FileOutputStream(target, false)) {
+            byte[] buffer = new byte[32 * 1024];
+            int read;
+            while ((read = input.read(buffer)) != -1) {
+                output.write(buffer, 0, read);
+            }
+            output.flush();
+        } catch (Exception ignored) {
+            if (target.exists() && target.length() == 0) target.delete();
+        }
     }
 
     /**
